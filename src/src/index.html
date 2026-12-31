@@ -84,7 +84,7 @@ $('togglePublish').onclick=async()=>{const next=!settings.is_menu_published;if(n
 
 async function loadSales(){
  const list=$('salesList');if(!list)return;
- const now=new Date(),today=now.toISOString().slice(0,10);
+ const now=new Date(),today=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
  if(!$('salesFrom').value)$('salesFrom').value=today;
  if(!$('salesTo').value)$('salesTo').value=today;
  const from=$('salesFrom').value,to=$('salesTo').value;
