@@ -404,7 +404,7 @@ function posRenderProducts(){
  $('posProducts').innerHTML=rows.map(p=>{
   const vs=posVariants.filter(v=>v.product_id===p.id);
   const options=vs.length?'<select id="posVariant-'+p.id+'"><option value="">السعر الأساسي · '+posMoney(p.price)+'</option>'+vs.map(v=>'<option value="'+v.id+'">'+esc(v.name_ar)+' · '+posMoney(v.price)+'</option>').join('')+'</select>':'';
-  return '<article class="pos-product"><img class="pos-thumb" src="'+esc(imageUrl(p.image_path))+'" alt="'+esc(p.name_ar)+'" loading="lazy" onerror="this.style.display=\\'none\\'"><h3>'+esc(p.name_ar)+'</h3><div class="pos-price">'+posMoney(p.price)+'</div>'+options+'<button onclick="posAdd(\''+p.id+'\')">إضافة للسلة +</button></article>';
+  return '<article class="pos-product"><img class="pos-thumb" src="'+esc(imageUrl(p.image_path))+'" alt="'+esc(p.name_ar)+'" loading="lazy" onerror="this.style.display=\'none\'"><h3>'+esc(p.name_ar)+'</h3><div class="pos-price">'+posMoney(p.price)+'</div>'+options+'<button onclick="posAdd(\''+p.id+'\')">إضافة للسلة +</button></article>';
  }).join('')||'<div class="pos-empty">لا توجد أصناف مطابقة.</div>';
 }
 function posAdd(pid){
