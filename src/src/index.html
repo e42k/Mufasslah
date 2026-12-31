@@ -236,13 +236,14 @@ let stockSuppliers=[],stockMovements=[],stockBalances=[],purchaseDraft=[];
 function stockUnit(u){return u==='g'?'جم':u==='ml'?'مل':'حبة'}
 function stockBalance(ingredientId){return Number(stockBalances.find(x=>x.ingredient_id===ingredientId)?.balance||0)}
 async function loadInventory(){
- const [sup,mov,pur]=await Promise.all([
+ const [sup,mov,pur,bal]=await Promise.all([
   sb.from('project_suppliers').select('*').order('name'),
   sb.from('project_stock_movements').select('*').order('created_at',{ascending:false}).limit(500),
-  sb.from('project_purchases').select('*').order('purchase_date',{ascending:false}).limit(100)
+  sb.from('project_purchases').select('*').order('purchase_date',{ascending:false}).limit(100),
+  sb.from('project_stock_balances').select('*').order('name')
  ]);
- if(sup.error||mov.error||pur.error){msg('adjustMsg','تعذر تحميل المخزون: '+(sup.error||mov.error||pur.error).message);return}
- stockSuppliers=sup.data||[];stockMovements=mov.data||[];window.stockPurchases=pur.data||[];
+ if(sup.error||mov.error||pur.error||bal.error){msg('adjustMsg','تعذر تحميل المخزون: '+(sup.error||mov.error||pur.error||bal.error).message);return}
+ stockSuppliers=sup.data||[];stockMovements=mov.data||[];stockBalances=bal.data||[];window.stockPurchases=pur.data||[];
  const active=stockSuppliers.filter(x=>x.is_active);
  $('supplierList').innerHTML=stockSuppliers.map(x=>'<article class="product"><div class="thumb" style="display:grid;place-items:center">🏪</div><div><h3>'+esc(x.name)+'</h3><p>'+esc(x.phone||'بدون رقم')+' · '+(x.is_active?'نشط':'موقوف')+'</p>'+(x.notes?'<p>'+esc(x.notes)+'</p>':'')+'</div><div class="actions"><button class="small secondary" onclick="toggleSupplier(\''+x.id+'\')">'+(x.is_active?'إيقاف':'تفعيل')+'</button></div></article>').join('')||'<div class="empty">لم تسجل موردين بعد.</div>';
  $('purchaseSupplier').innerHTML='<option value="">بدون مورد محدد</option>'+active.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');
