@@ -25,7 +25,7 @@
 <section id="login" class="login"><h1>مرحباً بك في إدارة مفصلة</h1><p class="muted">سجّل الدخول بحساب المدير المعتمد.</p><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" placeholder="admin@example.com"></div><div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" placeholder="••••••••"></div><button id="loginBtn" style="width:100%">تسجيل الدخول</button><div id="loginMsg" class="msg"></div><div class="note">الدخول متاح لحسابات الإدارة المصرح لها فقط. لا يوجد إنشاء حساب من هذه الصفحة.</div></section>
 <main id="app" class="wrap hidden"><div class="toolbar"><div><h1>لوحة التحكم</h1><div class="muted">إدارة المنيو والمحتوى والإعدادات</div></div><button id="previewBtn" class="secondary">فتح المنيو ↗</button></div>
 <div class="stats"><div class="stat"><span class="muted">إجمالي المنتجات</span><b id="sProducts">—</b></div><div class="stat"><span class="muted">الأقسام</span><b id="sCats">—</b></div><div class="stat"><span class="muted">منتجات متاحة</span><b id="sAvailable">—</b></div><div class="stat"><span class="muted">حالة النشر</span><b id="sPublish" style="font-size:16px">—</b></div></div>
-<nav class="tabs"><button class="active" data-tab="products">المنتجات</button><button data-tab="categories">الأقسام</button><button data-tab="settings">إعدادات المنيو</button><button data-tab="loyalty">برنامج الولاء</button><button data-tab="sales">سجل المبيعات</button><button data-tab="expenses">المصروفات والربح</button><button data-tab="costing">تكلفة الأصناف</button></nav>
+<nav class="tabs"><button class="active" data-tab="products">المنتجات</button><button data-tab="categories">الأقسام</button><button data-tab="settings">إعدادات المنيو</button><button data-tab="loyalty">برنامج الولاء</button><button data-tab="sales">سجل المبيعات</button><button data-tab="expenses">المصروفات والربح</button><button data-tab="costing">تكلفة الأصناف</button><button data-tab="inventory">المخزون والمشتريات</button><button data-tab="reports">التقارير والتحليلات</button></nav>
 <section id="productsTab" class="panel"><div class="toolbar"><div><h2>المنتجات</h2><span class="muted">عدّل الاسم والوصف والسعر والصورة والتوفر.</span></div><button id="addProduct">＋ منتج جديد</button></div><input id="search" class="search" placeholder="ابحث عن منتج..."><div id="productList" class="products" style="margin-top:14px"></div></section>
 <section id="categoriesTab" class="panel hidden"><div class="toolbar"><div><h2>الأقسام</h2><span class="muted">إضافة الأقسام وتعديلها وترتيبها.</span></div><button id="addCategory">＋ قسم جديد</button></div><div id="categoryList" class="products"></div></section>
 <section id="settingsTab" class="panel hidden"><h2>إعدادات المنيو</h2><div class="grid2"><div class="field"><label>اسم المشروع</label><input id="restaurantName"></div><div class="field"><label>العبارة التعريفية</label><input id="tagline"></div><div class="field"><label>رقم واتساب مع مفتاح الدولة</label><input id="whatsapp"></div><div class="field"><label>رقم التواصل</label><input id="phone"></div><div class="field"><label>رابط إنستغرام</label><input id="instagram"></div><div class="field"><label>العملة</label><select id="currency"><option value="SAR">ريال سعودي (SAR)</option><option value="AED">درهم (AED)</option></select></div></div><div class="field"><label>شعار المشروع (اختياري)</label><input id="logo" type="file" accept="image/*"></div><div class="note">عند تفعيل النشر سيصبح المنيو متاحاً للزوار على الرابط العام.</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button id="saveSettings">حفظ الإعدادات</button><button id="togglePublish" class="secondary">—</button></div><div id="settingsMsg" class="msg"></div></section>
@@ -68,7 +68,7 @@
   <div class="field"><label>وحدة القياس</label><select id="ingredientUnit"><option value="g">جرام</option><option value="ml">ملليلتر</option><option value="حبة">حبة</option></select></div>
   <div class="field"><label>كمية العبوة بهذه الوحدة</label><input id="ingredientPackQty" type="number" min="0.0001" step="0.0001" placeholder="مثال: 1000"></div>
   <div class="field"><label>سعر العبوة (ريال)</label><input id="ingredientPackPrice" type="number" min="0" step="0.01" placeholder="مثال: 24"></div>
-  <div class="field"><label>المورد (اختياري)</label><input id="ingredientSupplier" maxlength="120" placeholder="اسم المورد"></div>
+  <div class="field"><label>المورد (اختياري)</label><input id="ingredientSupplier" maxlength="120" placeholder="اسم المورد"></div><div class="field"><label>حد التنبيه عند انخفاض المخزون (اختياري)</label><input id="ingredientMinimumStock" type="number" min="0" step="0.0001" value="0"></div>
  </div>
  <button type="button" onclick="saveIngredient()">حفظ المكوّن</button><div id="ingredientMsg" class="msg"></div>
  <div id="ingredientList" class="products" style="margin:14px 0"></div>
@@ -84,6 +84,39 @@
  <h2 style="margin-top:22px">مكونات الوصفات المسجلة</h2><div id="recipeList" class="products"></div>
  <div style="height:1px;background:var(--line);margin:20px 0"></div>
  <h2>3. تكلفة وربحية المنيو</h2><div id="productCostList" class="products"><div class="empty">أضف المكونات والوصفات لاحتساب التكلفة.</div></div>
+</section>
+<section id="inventoryTab" class="panel hidden">
+ <div class="toolbar"><div><h2>المخزون والمشتريات</h2><span class="muted">الرصيد يتحرك تلقائياً مع المشتريات والمبيعات المسجلة ذات الوصفات.</span></div><button class="secondary" type="button" onclick="loadInventory()">تحديث</button></div>
+ <div class="note">تنبيه: لا تُخصم مواد الصنف عند البيع إلا إذا كانت وصفته مسجلة. رصيد المخزون يبدأ من المشتريات والتسويات التي تسجلها من اليوم فصاعداً؛ لن نفترض رصيداً افتتاحياً.</div>
+ <div class="stats"><div class="stat"><span class="muted">عدد المواد</span><b id="stockIngredientCount">0</b></div><div class="stat"><span class="muted">مواد تحت الحد</span><b id="stockLowCount">0</b></div><div class="stat"><span class="muted">قيمة المشتريات المعروضة</span><b id="stockPurchaseValue">0.00</b></div><div class="stat"><span class="muted">حركات المخزون</span><b id="stockMovementCount">0</b></div></div>
+ <h2>1. الموردون</h2>
+ <div class="grid2"><div class="field"><label>اسم المورد</label><input id="supplierName" maxlength="120" placeholder="اسم المورد"></div><div class="field"><label>رقم التواصل (اختياري)</label><input id="supplierPhone" maxlength="40" placeholder="رقم الجوال"></div></div>
+ <div class="field"><label>ملاحظات</label><input id="supplierNotes" maxlength="300" placeholder="نوع المواد أو مواعيد التوريد"></div>
+ <button type="button" onclick="saveSupplier()">حفظ المورد</button><div id="supplierMsg" class="msg"></div><div id="supplierList" class="products"></div>
+ <div style="height:1px;background:var(--line);margin:20px 0"></div>
+ <h2>2. تسجيل فاتورة شراء وإضافة للمخزون</h2>
+ <div class="grid2"><div class="field"><label>المورد</label><select id="purchaseSupplier"><option value="">بدون مورد محدد</option></select></div><div class="field"><label>تاريخ الشراء</label><input id="purchaseDate" type="date"></div><div class="field"><label>رقم الفاتورة (اختياري)</label><input id="purchaseReference" maxlength="100"></div><div class="field"><label>ملاحظات</label><input id="purchaseNotes" maxlength="300"></div></div>
+ <div class="grid2"><div class="field"><label>المادة</label><select id="purchaseIngredient"></select></div><div class="field"><label>الكمية المشتراة</label><input id="purchaseQty" type="number" min="0.0001" step="0.0001"></div><div class="field"><label>تكلفة الوحدة (ريال)</label><input id="purchaseUnitCost" type="number" min="0" step="0.00001"></div></div>
+ <button type="button" class="secondary" onclick="addPurchaseDraftItem()">إضافة المادة للفاتورة</button><div id="purchaseDraftList" class="products" style="margin-top:10px"></div>
+ <button type="button" onclick="savePurchase()" style="margin-top:12px">حفظ فاتورة الشراء وتحديث المخزون</button><div id="purchaseMsg" class="msg"></div>
+ <div style="height:1px;background:var(--line);margin:20px 0"></div>
+ <h2>3. رصيد المخزون والتسويات</h2>
+ <div class="grid2"><div class="field"><label>المادة</label><select id="adjustIngredient"></select></div><div class="field"><label>نوع التسوية</label><select id="adjustType"><option value="adjustment_in">إضافة كمية</option><option value="adjustment_out">صرف / تلف / فاقد</option></select></div><div class="field"><label>الكمية</label><input id="adjustQty" type="number" min="0.0001" step="0.0001"></div><div class="field"><label>سبب التسوية</label><input id="adjustNotes" maxlength="200" placeholder="جرد افتتاحي، تلف، فرق جرد..."></div></div>
+ <button type="button" onclick="saveStockAdjustment()">حفظ التسوية</button><div id="adjustMsg" class="msg"></div>
+ <div id="stockBalanceList" class="products" style="margin-top:14px"></div>
+ <div style="height:1px;background:var(--line);margin:20px 0"></div><h2>4. آخر حركات المخزون</h2><div id="stockMovementList" class="products"></div>
+ <div style="height:1px;background:var(--line);margin:20px 0"></div><h2>5. سجل المشتريات</h2><div id="purchaseHistory" class="products"></div>
+</section>
+<section id="reportsTab" class="panel hidden">
+ <div class="toolbar"><div><h2>التقارير والتحليلات</h2><span class="muted">قراءة أداء المبيعات والمنتجات خلال فترة محددة.</span></div><button type="button" class="secondary" onclick="loadReports()">تحديث</button></div>
+ <div class="grid2"><div class="field"><label>من تاريخ</label><input id="reportsFrom" type="date"></div><div class="field"><label>إلى تاريخ</label><input id="reportsTo" type="date"></div></div>
+ <button type="button" onclick="loadReports()">تطبيق الفترة</button><div id="reportsMsg" class="msg"></div>
+ <div class="stats"><div class="stat"><span class="muted">المبيعات المدفوعة</span><b id="reportRevenue">0.00</b></div><div class="stat"><span class="muted">عدد الطلبات</span><b id="reportOrders">0</b></div><div class="stat"><span class="muted">متوسط الفاتورة</span><b id="reportAverage">0.00</b></div><div class="stat"><span class="muted">تكلفة مواد الوصفات</span><b id="reportCogs">—</b></div></div>
+ <div class="note">ربح المنتجات هنا تقديري بعد تكلفة المواد المسجلة في الوصفات فقط. لا يشمل الأجور أو الإيجار أو الوقود أو الرسوم. إذا كانت وصفة الصنف ناقصة فستظهر تكلفته غير مكتملة ولا نحسب له ربحاً مضللاً.</div>
+ <h2>الأكثر مبيعاً</h2><div id="reportBestSellers" class="products"></div>
+ <div style="height:1px;background:var(--line);margin:20px 0"></div><h2>الأعلى ربحية حسب إجمالي الربح التقديري</h2><div id="reportProfitable" class="products"></div>
+ <div style="height:1px;background:var(--line);margin:20px 0"></div><h2>المنتجات الضعيفة أو التي لم تبع</h2><div id="reportWeak" class="products"></div>
+ <div style="height:1px;background:var(--line);margin:20px 0"></div><h2>ملخص المبيعات اليومي</h2><div id="reportDaily" class="products"></div>
 </section><div id="globalMsg" class="msg"></div></main>
 <div id="modal" class="modal hidden"><div class="modalbox"><div class="modalhead"><h2 id="modalTitle">تحرير</h2><button id="closeModal" class="secondary small">إغلاق</button></div><div id="modalBody"></div><div style="display:flex;gap:8px;margin-top:16px"><button id="modalSave">حفظ التغييرات</button><button id="modalCancel" class="secondary">إلغاء</button></div><div id="modalMsg" class="msg"></div></div></div>
 <script>
@@ -104,7 +137,7 @@ function render(){ $('sProducts').textContent=products.length;$('sCats').textCon
 function renderProducts(){const q=$('search').value.trim().toLowerCase();const rows=products.filter(p=>(p.name_ar+' '+(p.description_ar||'')).toLowerCase().includes(q));$('productList').innerHTML=rows.map(p=>{const cat=categories.find(c=>c.id===p.category_id)?.name_ar||'بدون قسم';let image=p.image_path?SUPABASE_URL+'/storage/v1/object/public/menu-images/'+p.image_path:'';return '<article class="product"><img class="thumb" src="'+esc(image)+'" onerror="this.style.visibility=\'hidden\'"><div><h3>'+esc(p.name_ar)+' <span class="pill '+(p.is_available?'':'off')+'">'+(p.is_available?'متاح':'مخفي')+'</span></h3><p>'+esc(cat)+' · '+esc(p.description_ar||'لا يوجد وصف')+'</p><div class="price">'+Number(p.price).toFixed(2)+' ر.س</div></div><div class="actions"><button class="small secondary" onclick="editProduct(\''+p.id+'\')">تعديل</button><button class="small '+(p.is_available?'danger':'secondary')+'" onclick="toggleProduct(\''+p.id+'\')">'+(p.is_available?'إخفاء':'إظهار')+'</button></div></article>'}).join('')||'<div class="empty">لا توجد منتجات مطابقة.</div>'}
 function renderCategories(){$('categoryList').innerHTML=categories.map(c=>'<article class="product"><div class="thumb" style="display:grid;place-items:center;font-size:22px">▤</div><div><h3>'+esc(c.name_ar)+'</h3><p>'+esc(c.description_ar||'')+' · '+(c.is_active?'نشط':'مخفي')+'</p></div><div class="actions"><button class="small secondary" onclick="editCategory(\''+c.id+'\')">تعديل</button><button class="small danger" onclick="toggleCategory(\''+c.id+'\')">'+(c.is_active?'إخفاء':'إظهار')+'</button></div></article>').join('')}
 $('search').oninput=renderProducts;
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['products','categories','settings','loyalty','sales','expenses','costing'].forEach(t=>$(t+'Tab').classList.toggle('hidden',t!==b.dataset.tab));if(b.dataset.tab==='sales')loadSales();if(b.dataset.tab==='expenses')loadExpenses();if(b.dataset.tab==='costing')loadCosting()});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['products','categories','settings','loyalty','sales','expenses','costing','inventory','reports'].forEach(t=>$(t+'Tab').classList.toggle('hidden',t!==b.dataset.tab));if(b.dataset.tab==='sales')loadSales();if(b.dataset.tab==='expenses')loadExpenses();if(b.dataset.tab==='costing')loadCosting();if(b.dataset.tab==='inventory'){loadCosting().then(loadInventory)}if(b.dataset.tab==='reports'){loadCosting().then(loadReports)}});
 function openModal(title,body,type,data){editing=data||null;modalType=type;$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modalMsg').textContent='';$('modal').classList.remove('hidden')}
 function productForm(p={}){return '<div class="field"><label>اسم المنتج</label><input id="fName" value="'+esc(p.name_ar||'')+'"></div><div class="field"><label>القسم</label><select id="fCategory"><option value="">بدون قسم</option>'+categories.map(c=>'<option value="'+c.id+'" '+(p.category_id===c.id?'selected':'')+'>'+esc(c.name_ar)+'</option>').join('')+'</select></div><div class="field"><label>الوصف والعبارة</label><textarea id="fDesc">'+esc(p.description_ar||'')+'</textarea></div><div class="field"><label>السعر بالريال</label><input id="fPrice" type="number" min="0" step=".5" value="'+esc(p.price??'')+'"></div><div class="field"><label>صورة المنتج</label><input id="fImage" type="file" accept="image/*"><span class="muted">'+(p.image_path?'توجد صورة حالية؛ اختيار صورة جديدة يستبدلها.':'لم ترفع صورة لهذا المنتج بعد.')+'</span></div><div class="field"><label><input id="fFeatured" type="checkbox" '+(p.is_featured?'checked':'')+'> منتج مميز</label></div>'}
 $('addProduct').onclick=()=>openModal('إضافة منتج جديد',productForm(), 'product',null);
@@ -166,9 +199,9 @@ async function saveIngredient(){
  const name=$('ingredientName').value.trim(),unit=$('ingredientUnit').value,qty=Number($('ingredientPackQty').value),price=Number($('ingredientPackPrice').value);
  if(!name||!Number.isFinite(qty)||qty<=0||!Number.isFinite(price)||price<0){msg('ingredientMsg','أدخل الاسم وكمية العبوة وسعرها بشكل صحيح.');return}
  const unitCost=price/qty;if(!Number.isFinite(unitCost)){msg('ingredientMsg','تعذر حساب تكلفة الوحدة.');return}
- const {error}=await sb.from('project_ingredients').insert({name,unit,unit_cost:unitCost,supplier:$('ingredientSupplier').value.trim()||null});
+ const minimum=Number($('ingredientMinimumStock')?.value||0);if(!Number.isFinite(minimum)||minimum<0){msg('ingredientMsg','حد التنبيه يجب أن يكون صفراً أو أكثر.');return}const {error}=await sb.from('project_ingredients').insert({name,unit,unit_cost:unitCost,supplier:$('ingredientSupplier').value.trim()||null,minimum_stock:minimum});
  if(error){msg('ingredientMsg','تعذر حفظ المكوّن: '+error.message);return}
- $('ingredientName').value='';$('ingredientPackQty').value='';$('ingredientPackPrice').value='';$('ingredientSupplier').value='';msg('ingredientMsg','تم حفظ المكوّن وحساب تكلفة الوحدة.');await loadCosting();
+ $('ingredientName').value='';$('ingredientPackQty').value='';$('ingredientPackPrice').value='';$('ingredientSupplier').value='';if($('ingredientMinimumStock'))$('ingredientMinimumStock').value='0';msg('ingredientMsg','تم حفظ المكوّن وحساب تكلفة الوحدة.');await loadCosting();
 }
 async function updateIngredientCost(id){
  const x=costingIngredients.find(z=>z.id===id);if(!x)return;
@@ -196,6 +229,104 @@ function renderProductCosts(){
   return html+'</article>';
  });
  list.innerHTML=cards.join('')||'<div class="empty">لا توجد أصناف في المنيو.</div>';
+}
+
+
+let stockSuppliers=[],stockMovements=[],purchaseDraft=[];
+function stockUnit(u){return u==='g'?'جم':u==='ml'?'مل':'حبة'}
+function stockBalance(ingredientId){return stockMovements.filter(m=>m.ingredient_id===ingredientId).reduce((n,m)=>n+(m.movement_type==='purchase'||m.movement_type==='adjustment_in'?1:-1)*Number(m.quantity),0)}
+async function loadInventory(){
+ const [sup,mov,pur]=await Promise.all([
+  sb.from('project_suppliers').select('*').order('name'),
+  sb.from('project_stock_movements').select('*').order('created_at',{ascending:false}).limit(500),
+  sb.from('project_purchases').select('*').order('purchase_date',{ascending:false}).limit(100)
+ ]);
+ if(sup.error||mov.error||pur.error){msg('adjustMsg','تعذر تحميل المخزون: '+(sup.error||mov.error||pur.error).message);return}
+ stockSuppliers=sup.data||[];stockMovements=mov.data||[];window.stockPurchases=pur.data||[];
+ const active=stockSuppliers.filter(x=>x.is_active);
+ $('supplierList').innerHTML=stockSuppliers.map(x=>'<article class="product"><div class="thumb" style="display:grid;place-items:center">🏪</div><div><h3>'+esc(x.name)+'</h3><p>'+esc(x.phone||'بدون رقم')+' · '+(x.is_active?'نشط':'موقوف')+'</p>'+(x.notes?'<p>'+esc(x.notes)+'</p>':'')+'</div><div class="actions"><button class="small secondary" onclick="toggleSupplier(\''+x.id+'\')">'+(x.is_active?'إيقاف':'تفعيل')+'</button></div></article>').join('')||'<div class="empty">لم تسجل موردين بعد.</div>';
+ $('purchaseSupplier').innerHTML='<option value="">بدون مورد محدد</option>'+active.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');
+ const ingOpts=costingIngredients.map(x=>'<option value="'+x.id+'">'+esc(x.name)+' ('+stockUnit(x.unit)+')</option>').join('');
+ ['purchaseIngredient','adjustIngredient'].forEach(id=>$(id).innerHTML=ingOpts);
+ $('stockIngredientCount').textContent=costingIngredients.length;
+ const balances=costingIngredients.map(x=>({x,b:stockBalance(x.id)}));
+ const low=balances.filter(z=>Number(z.x.minimum_stock||0)>0&&z.b<=Number(z.x.minimum_stock||0));
+ $('stockLowCount').textContent=low.length;
+ $('stockMovementCount').textContent=stockMovements.length;
+ $('stockPurchaseValue').textContent=(window.stockPurchases.reduce((n,p)=>n+Number(p.total_amount||0),0)).toFixed(2)+' ر.س';
+ $('stockBalanceList').innerHTML=balances.map(({x,b})=>'<article class="product"><div class="thumb" style="display:grid;place-items:center">📦</div><div><h3>'+esc(x.name)+' '+(Number(x.minimum_stock||0)>0&&b<=Number(x.minimum_stock)?'<span class="pill off">مخزون منخفض</span>':'<span class="pill">متوفر</span>')+'</h3><p>الرصيد: <strong>'+b.toFixed(3)+' '+stockUnit(x.unit)+'</strong> · حد التنبيه: '+Number(x.minimum_stock||0)+' '+stockUnit(x.unit)+'</p></div><div class="price">'+(b*Number(x.unit_cost||0)).toFixed(2)+' ر.س</div></article>').join('')||'<div class="empty">أضف مكوناتك من تبويب تكلفة الأصناف.</div>';
+ const movementNames={purchase:'شراء',sale_usage:'استهلاك بيع',adjustment_in:'إضافة جرد',adjustment_out:'صرف / فاقد'};
+ $('stockMovementList').innerHTML=stockMovements.slice(0,100).map(m=>{const ing=costingIngredients.find(x=>x.id===m.ingredient_id);return '<article class="product"><div class="thumb" style="display:grid;place-items:center">↕️</div><div><h3>'+esc(ing?.name||'مادة')+' · '+movementNames[m.movement_type]+'</h3><p>'+new Date(m.created_at).toLocaleString('ar-SA')+' · '+esc(m.notes||'')+'</p></div><div class="price">'+(m.movement_type==='purchase'||m.movement_type==='adjustment_in'?'+':'−')+Number(m.quantity).toFixed(3)+' '+stockUnit(ing?.unit)+'</div></article>'}).join('')||'<div class="empty">لا توجد حركات مخزون بعد.</div>';
+ $('purchaseHistory').innerHTML=window.stockPurchases.map(p=>{const sup=stockSuppliers.find(x=>x.id===p.supplier_id);return '<article class="product"><div class="thumb" style="display:grid;place-items:center">🧾</div><div><h3>فاتورة شراء '+(p.invoice_reference?'#'+esc(p.invoice_reference):'')+'</h3><p>'+new Date(p.purchase_date+'T12:00:00').toLocaleDateString('ar-SA')+' · '+esc(sup?.name||'بدون مورد')+'</p></div><div class="price">'+Number(p.total_amount).toFixed(2)+' ر.س</div></article>'}).join('')||'<div class="empty">لا توجد فواتير شراء مسجلة.</div>';
+ if(!$('purchaseDate').value)$('purchaseDate').value=localISODate();
+ renderPurchaseDraft();
+}
+async function saveSupplier(){
+ const name=$('supplierName').value.trim();if(!name){msg('supplierMsg','أدخل اسم المورد.');return}
+ const {error}=await sb.from('project_suppliers').insert({name,phone:$('supplierPhone').value.trim()||null,notes:$('supplierNotes').value.trim()||null});
+ if(error){msg('supplierMsg','تعذر حفظ المورد: '+error.message);return}
+ $('supplierName').value='';$('supplierPhone').value='';$('supplierNotes').value='';msg('supplierMsg','تم حفظ المورد.');await loadInventory();
+}
+async function toggleSupplier(id){const s=stockSuppliers.find(x=>x.id===id);if(!s)return;const {error}=await sb.from('project_suppliers').update({is_active:!s.is_active,updated_at:new Date().toISOString()}).eq('id',id);if(error){msg('supplierMsg',error.message);return}await loadInventory()}
+function addPurchaseDraftItem(){
+ const id=$('purchaseIngredient').value,qty=Number($('purchaseQty').value),cost=Number($('purchaseUnitCost').value),ing=costingIngredients.find(x=>x.id===id);
+ if(!ing||!Number.isFinite(qty)||qty<=0||!Number.isFinite(cost)||cost<0){msg('purchaseMsg','اختر المادة وأدخل كمية وتكلفة وحدة صحيحتين.');return}
+ purchaseDraft.push({ingredient_id:id,quantity:qty,unit_cost:cost,name:ing.name,unit:ing.unit});
+ $('purchaseQty').value='';$('purchaseUnitCost').value='';msg('purchaseMsg','');renderPurchaseDraft();
+}
+function renderPurchaseDraft(){
+ const el=$('purchaseDraftList');if(!el)return;
+ el.innerHTML=purchaseDraft.map((x,i)=>'<article class="product"><div><h3>'+esc(x.name)+'</h3><p>'+x.quantity+' '+stockUnit(x.unit)+' × '+x.unit_cost.toFixed(5)+' ر.س</p></div><div class="price">'+(x.quantity*x.unit_cost).toFixed(2)+' ر.س</div><button class="small danger" onclick="removePurchaseDraftItem('+i+')">حذف</button></article>').join('')||'<div class="empty">لم تضف مواد إلى الفاتورة بعد.</div>';
+}
+function removePurchaseDraftItem(i){purchaseDraft.splice(i,1);renderPurchaseDraft()}
+async function savePurchase(){
+ if(!purchaseDraft.length){msg('purchaseMsg','أضف مادة واحدة على الأقل إلى الفاتورة.');return}
+ const payload=purchaseDraft.map(({ingredient_id,quantity,unit_cost})=>({ingredient_id,quantity,unit_cost}));
+ msg('purchaseMsg','جارٍ حفظ الفاتورة وتحديث الأرصدة...');
+ const {data,error}=await sb.rpc('create_project_purchase',{p_supplier_id:$('purchaseSupplier').value||null,p_purchase_date:$('purchaseDate').value||localISODate(),p_invoice_reference:$('purchaseReference').value.trim()||null,p_notes:$('purchaseNotes').value.trim()||null,p_items:payload});
+ if(error){msg('purchaseMsg','تعذر حفظ فاتورة الشراء: '+error.message);return}
+ purchaseDraft=[];$('purchaseReference').value='';$('purchaseNotes').value='';renderPurchaseDraft();msg('purchaseMsg','تم حفظ فاتورة الشراء وإضافة الكميات للمخزون وتحديث تكلفة المواد.');await loadCosting();await loadInventory();
+}
+async function saveStockAdjustment(){
+ const id=$('adjustIngredient').value,type=$('adjustType').value,qty=Number($('adjustQty').value),notes=$('adjustNotes').value.trim();
+ if(!id||!Number.isFinite(qty)||qty<=0||!notes){msg('adjustMsg','اختر المادة وأدخل كمية وسبباً للتسوية.');return}
+ const {data:{user}}=await sb.auth.getUser(),ing=costingIngredients.find(x=>x.id===id);
+ const {error}=await sb.from('project_stock_movements').insert({ingredient_id:id,movement_type:type,quantity:qty,unit_cost:Number(ing?.unit_cost||0),notes,created_by:user?.id||null});
+ if(error){msg('adjustMsg','تعذر حفظ التسوية: '+error.message);return}
+ $('adjustQty').value='';$('adjustNotes').value='';msg('adjustMsg','تم تسجيل حركة المخزون.');await loadInventory();
+}
+async function loadReports(){
+ const today=localISODate();if(!$('reportsFrom').value)$('reportsFrom').value=today;if(!$('reportsTo').value)$('reportsTo').value=today;
+ const from=$('reportsFrom').value,to=$('reportsTo').value;if(!from||!to||from>to){msg('reportsMsg','تحقق من نطاق التاريخ.');return}
+ msg('reportsMsg','جارٍ تحليل المبيعات والأصناف...');
+ const start=new Date(from+'T00:00:00').toISOString(),end=new Date(new Date(to+'T00:00:00').getTime()+86400000).toISOString();
+ const {data,error}=await sb.from('counter_orders').select('id,total,paid_at,counter_order_items(id,product_id,variant_id,product_name,variant_name,quantity,unit_price,line_total)').eq('payment_status','paid').gte('paid_at',start).lt('paid_at',end).order('paid_at',{ascending:true}).limit(3000);
+ if(error){msg('reportsMsg','تعذر تحميل التقارير: '+error.message);return}
+ const orders=data||[],lines=orders.flatMap(o=>(o.counter_order_items||[]).map(i=>({...i,paid_at:o.paid_at})));
+ const agg={};let cogs=0,complete=true;
+ for(const line of lines){
+  const key=line.product_id+'|'+(line.variant_id||'base'),product=products.find(p=>p.id===line.product_id),variant=costingVariants.find(v=>v.id===line.variant_id);
+  const label=(product?.name_ar||line.product_name)+(variant?' · '+variant.name_ar:'');
+  if(!agg[key])agg[key]={key,label,product_id:line.product_id,variant_id:line.variant_id,qty:0,revenue:0,cost:0,recipeComplete:false};
+  const a=agg[key];a.qty+=Number(line.quantity);a.revenue+=Number(line.line_total||Number(line.unit_price)*Number(line.quantity));
+  const rows=costingRecipes.filter(r=>r.product_id===line.product_id&&(!r.variant_id||r.variant_id===line.variant_id));
+  const baseRows=costingRecipes.filter(r=>r.product_id===line.product_id&&!r.variant_id);
+  const specificRows=costingRecipes.filter(r=>r.product_id===line.product_id&&r.variant_id===line.variant_id);
+  const hasRecipe=baseRows.length+specificRows.length>0;
+  if(hasRecipe){const lineCost=rows.reduce((n,r)=>n+Number(r.quantity)*Number(costingIngredients.find(x=>x.id===r.ingredient_id)?.unit_cost||0),0)*Number(line.quantity);a.cost+=lineCost;a.recipeComplete=true;cogs+=lineCost}
+  else {a.recipeComplete=false;complete=false}
+ }
+ const revenue=orders.reduce((n,o)=>n+Number(o.total||0),0);
+ $('reportRevenue').textContent=revenue.toFixed(2)+' ر.س';$('reportOrders').textContent=orders.length;$('reportAverage').textContent=(orders.length?revenue/orders.length:0).toFixed(2)+' ر.س';$('reportCogs').textContent=lines.length&&complete?cogs.toFixed(2)+' ر.س':'غير مكتمل';
+ const all=Object.values(agg),best=[...all].sort((a,b)=>b.qty-a.qty),prof=all.filter(x=>x.recipeComplete).map(x=>({...x,profit:x.revenue-x.cost,margin:x.revenue?(x.revenue-x.cost)/x.revenue*100:0})).sort((a,b)=>b.profit-a.profit);
+ const card=x=>'<article class="product"><div><h3>'+esc(x.label)+'</h3><p>الكمية المباعة: '+x.qty+' · المبيعات: '+x.revenue.toFixed(2)+' ر.س</p></div><div class="price">'+(x.recipeComplete?'ربح المواد: '+(x.revenue-x.cost).toFixed(2)+' ر.س':'الوصفة غير مكتملة')+'</div></article>';
+ $('reportBestSellers').innerHTML=best.slice(0,10).map(card).join('')||'<div class="empty">لا توجد مبيعات مدفوعة في الفترة.</div>';
+ $('reportProfitable').innerHTML=prof.slice(0,10).map(x=>'<article class="product"><div><h3>'+esc(x.label)+'</h3><p>مبيعات '+x.revenue.toFixed(2)+' · تكلفة المواد '+x.cost.toFixed(2)+' ر.س</p></div><div class="price">'+x.profit.toFixed(2)+' ر.س · '+x.margin.toFixed(1)+'%</div></article>').join('')||'<div class="empty">لا توجد بيانات كافية؛ سجل وصفات فعلية ثم مبيعات مدفوعة.</div>';
+ const weak=products.filter(p=>!all.some(x=>x.product_id===p.id));
+ $('reportWeak').innerHTML=weak.map(p=>'<article class="product"><div><h3>'+esc(p.name_ar)+'</h3><p>لم يسجل له بيع في الفترة المحددة.</p></div><div class="price">'+Number(p.price).toFixed(2)+' ر.س</div></article>').join('')||'<div class="empty">كل المنتجات سجلت مبيعات خلال الفترة.</div>';
+ const days={};orders.forEach(o=>{const d=new Date(o.paid_at).toLocaleDateString('en-CA');if(!days[d])days[d]={count:0,total:0};days[d].count++;days[d].total+=Number(o.total||0)});
+ $('reportDaily').innerHTML=Object.entries(days).map(([d,x])=>'<article class="product"><div><h3>'+d+'</h3><p>'+x.count+' طلب</p></div><div class="price">'+x.total.toFixed(2)+' ر.س</div></article>').join('')||'<div class="empty">لا توجد مبيعات مدفوعة في الفترة المحددة.</div>';
+ msg('reportsMsg','تم تحليل '+orders.length+' طلب مدفوع و'+lines.length+' سطر بيع. المنتجات المجانية ضمن مبيعاتها بصفر ريال حسب الفاتورة.');
 }
 
 async function loadSales(){
