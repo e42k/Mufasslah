@@ -110,6 +110,7 @@
 <section id="reportsTab" class="panel hidden">
  <div class="toolbar"><div><h2>التقارير والتحليلات</h2><span class="muted">قراءة أداء المبيعات والمنتجات خلال فترة محددة.</span></div><button type="button" class="secondary" onclick="loadReports()">تحديث</button></div>
  <div class="grid2"><div class="field"><label>من تاريخ</label><input id="reportsFrom" type="date"></div><div class="field"><label>إلى تاريخ</label><input id="reportsTo" type="date"></div></div>
+ <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px"><button type="button" class="secondary" onclick="setReportRange('today')">اليوم</button><button type="button" class="secondary" onclick="setReportRange('week')">هذا الأسبوع</button><button type="button" class="secondary" onclick="setReportRange('month')">هذا الشهر</button></div>
  <button type="button" onclick="loadReports()">تطبيق الفترة</button><div id="reportsMsg" class="msg"></div>
  <div class="stats"><div class="stat"><span class="muted">المبيعات المدفوعة</span><b id="reportRevenue">0.00</b></div><div class="stat"><span class="muted">عدد الطلبات</span><b id="reportOrders">0</b></div><div class="stat"><span class="muted">متوسط الفاتورة</span><b id="reportAverage">0.00</b></div><div class="stat"><span class="muted">تكلفة مواد الوصفات</span><b id="reportCogs">—</b></div><div class="stat"><span class="muted">المصروفات التشغيلية المسجلة</span><b id="reportExpenses">—</b></div><div class="stat"><span class="muted">صافي التشغيل قبل تكلفة المواد</span><b id="reportNet">—</b></div></div>
  <div class="note">ربح المنتجات هنا تقديري بعد تكلفة المواد المسجلة في الوصفات فقط. لا يشمل الأجور أو الإيجار أو الوقود أو الرسوم. إذا كانت وصفة الصنف ناقصة فستظهر تكلفته غير مكتملة ولا نحسب له ربحاً مضللاً.</div>
@@ -295,6 +296,13 @@ async function saveStockAdjustment(){
  const {error}=await sb.from('project_stock_movements').insert({ingredient_id:id,movement_type:type,quantity:qty,unit_cost:Number(ing?.unit_cost||0),notes,created_by:user?.id||null});
  if(error){msg('adjustMsg','تعذر حفظ التسوية: '+error.message);return}
  $('adjustQty').value='';$('adjustNotes').value='';msg('adjustMsg','تم تسجيل حركة المخزون.');await loadInventory();
+}
+function reportDateValue(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day}
+function setReportRange(period){
+ const end=new Date(),start=new Date(end);
+ if(period==='week'){const day=(end.getDay()+6)%7;start.setDate(end.getDate()-day)}
+ if(period==='month')start.setDate(1);
+ $('reportsFrom').value=reportDateValue(start);$('reportsTo').value=reportDateValue(end);loadReports();
 }
 async function loadReports(){
  const today=localISODate();if(!$('reportsFrom').value)$('reportsFrom').value=today;if(!$('reportsTo').value)$('reportsTo').value=today;
