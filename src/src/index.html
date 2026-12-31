@@ -111,7 +111,7 @@
  <div class="toolbar"><div><h2>التقارير والتحليلات</h2><span class="muted">قراءة أداء المبيعات والمنتجات خلال فترة محددة.</span></div><button type="button" class="secondary" onclick="loadReports()">تحديث</button></div>
  <div class="grid2"><div class="field"><label>من تاريخ</label><input id="reportsFrom" type="date"></div><div class="field"><label>إلى تاريخ</label><input id="reportsTo" type="date"></div></div>
  <button type="button" onclick="loadReports()">تطبيق الفترة</button><div id="reportsMsg" class="msg"></div>
- <div class="stats"><div class="stat"><span class="muted">المبيعات المدفوعة</span><b id="reportRevenue">0.00</b></div><div class="stat"><span class="muted">عدد الطلبات</span><b id="reportOrders">0</b></div><div class="stat"><span class="muted">متوسط الفاتورة</span><b id="reportAverage">0.00</b></div><div class="stat"><span class="muted">تكلفة مواد الوصفات</span><b id="reportCogs">—</b></div></div>
+ <div class="stats"><div class="stat"><span class="muted">المبيعات المدفوعة</span><b id="reportRevenue">0.00</b></div><div class="stat"><span class="muted">عدد الطلبات</span><b id="reportOrders">0</b></div><div class="stat"><span class="muted">متوسط الفاتورة</span><b id="reportAverage">0.00</b></div><div class="stat"><span class="muted">تكلفة مواد الوصفات</span><b id="reportCogs">—</b></div><div class="stat"><span class="muted">المصروفات التشغيلية المسجلة</span><b id="reportExpenses">—</b></div><div class="stat"><span class="muted">صافي التشغيل قبل تكلفة المواد</span><b id="reportNet">—</b></div></div>
  <div class="note">ربح المنتجات هنا تقديري بعد تكلفة المواد المسجلة في الوصفات فقط. لا يشمل الأجور أو الإيجار أو الوقود أو الرسوم. إذا كانت وصفة الصنف ناقصة فستظهر تكلفته غير مكتملة ولا نحسب له ربحاً مضللاً.</div>
  <h2>الأكثر مبيعاً</h2><div id="reportBestSellers" class="products"></div>
  <div style="height:1px;background:var(--line);margin:20px 0"></div><h2>الأعلى ربحية حسب إجمالي الربح التقديري</h2><div id="reportProfitable" class="products"></div>
@@ -232,9 +232,9 @@ function renderProductCosts(){
 }
 
 
-let stockSuppliers=[],stockMovements=[],purchaseDraft=[];
+let stockSuppliers=[],stockMovements=[],stockBalances=[],purchaseDraft=[];
 function stockUnit(u){return u==='g'?'جم':u==='ml'?'مل':'حبة'}
-function stockBalance(ingredientId){return stockMovements.filter(m=>m.ingredient_id===ingredientId).reduce((n,m)=>n+(m.movement_type==='purchase'||m.movement_type==='adjustment_in'?1:-1)*Number(m.quantity),0)}
+function stockBalance(ingredientId){return Number(stockBalances.find(x=>x.ingredient_id===ingredientId)?.balance||0)}
 async function loadInventory(){
  const [sup,mov,pur]=await Promise.all([
   sb.from('project_suppliers').select('*').order('name'),
@@ -307,7 +307,7 @@ async function loadReports(){
  for(const line of lines){
   const key=line.product_id+'|'+(line.variant_id||'base'),product=products.find(p=>p.id===line.product_id),variant=costingVariants.find(v=>v.id===line.variant_id);
   const label=(product?.name_ar||line.product_name)+(variant?' · '+variant.name_ar:'');
-  if(!agg[key])agg[key]={key,label,product_id:line.product_id,variant_id:line.variant_id,qty:0,revenue:0,cost:0,recipeComplete:false};
+  if(!agg[key])agg[key]={key,label,product_id:line.product_id,variant_id:line.variant_id,qty:0,revenue:0,cost:0,recipeComplete:true};
   const a=agg[key];a.qty+=Number(line.quantity);a.revenue+=Number(line.line_total||Number(line.unit_price)*Number(line.quantity));
   const rows=costingRecipes.filter(r=>r.product_id===line.product_id&&(!r.variant_id||r.variant_id===line.variant_id));
   const baseRows=costingRecipes.filter(r=>r.product_id===line.product_id&&!r.variant_id);
@@ -317,7 +317,7 @@ async function loadReports(){
   else {a.recipeComplete=false;complete=false}
  }
  const revenue=orders.reduce((n,o)=>n+Number(o.total||0),0);
- $('reportRevenue').textContent=revenue.toFixed(2)+' ر.س';$('reportOrders').textContent=orders.length;$('reportAverage').textContent=(orders.length?revenue/orders.length:0).toFixed(2)+' ر.س';$('reportCogs').textContent=lines.length&&complete?cogs.toFixed(2)+' ر.س':'غير مكتمل';
+ $('reportRevenue').textContent=revenue.toFixed(2)+' ر.س';$('reportOrders').textContent=orders.length;$('reportAverage').textContent=(orders.length?revenue/orders.length:0).toFixed(2)+' ر.س';$('reportCogs').textContent=lines.length&&complete?cogs.toFixed(2)+' ر.س':'غير مكتمل';$('reportExpenses').textContent=recordedExpenses.toFixed(2)+' ر.س';$('reportNet').textContent=(revenue-recordedExpenses).toFixed(2)+' ر.س';
  const all=Object.values(agg),best=[...all].sort((a,b)=>b.qty-a.qty),prof=all.filter(x=>x.recipeComplete).map(x=>({...x,profit:x.revenue-x.cost,margin:x.revenue?(x.revenue-x.cost)/x.revenue*100:0})).sort((a,b)=>b.profit-a.profit);
  const card=x=>'<article class="product"><div><h3>'+esc(x.label)+'</h3><p>الكمية المباعة: '+x.qty+' · المبيعات: '+x.revenue.toFixed(2)+' ر.س</p></div><div class="price">'+(x.recipeComplete?'ربح المواد: '+(x.revenue-x.cost).toFixed(2)+' ر.س':'الوصفة غير مكتملة')+'</div></article>';
  $('reportBestSellers').innerHTML=best.slice(0,10).map(card).join('')||'<div class="empty">لا توجد مبيعات مدفوعة في الفترة.</div>';
@@ -326,7 +326,7 @@ async function loadReports(){
  $('reportWeak').innerHTML=weak.map(p=>'<article class="product"><div><h3>'+esc(p.name_ar)+'</h3><p>لم يسجل له بيع في الفترة المحددة.</p></div><div class="price">'+Number(p.price).toFixed(2)+' ر.س</div></article>').join('')||'<div class="empty">كل المنتجات سجلت مبيعات خلال الفترة.</div>';
  const days={};orders.forEach(o=>{const d=new Date(o.paid_at).toLocaleDateString('en-CA');if(!days[d])days[d]={count:0,total:0};days[d].count++;days[d].total+=Number(o.total||0)});
  $('reportDaily').innerHTML=Object.entries(days).map(([d,x])=>'<article class="product"><div><h3>'+d+'</h3><p>'+x.count+' طلب</p></div><div class="price">'+x.total.toFixed(2)+' ر.س</div></article>').join('')||'<div class="empty">لا توجد مبيعات مدفوعة في الفترة المحددة.</div>';
- msg('reportsMsg','تم تحليل '+orders.length+' طلب مدفوع و'+lines.length+' سطر بيع. المنتجات المجانية ضمن مبيعاتها بصفر ريال حسب الفاتورة.');
+ msg('reportsMsg','تم تحليل '+orders.length+' طلب مدفوع و'+lines.length+' سطر بيع. صافي التشغيل = المبيعات ناقص المصروفات المسجلة فقط، ولا يخصم تكلفة المواد هنا حتى لا تتكرر مع تسجيل المشتريات.');
 }
 
 async function loadSales(){
