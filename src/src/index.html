@@ -25,7 +25,7 @@
 <section id="login" class="login"><h1>مرحباً بك في إدارة مفصلة</h1><p class="muted">سجّل الدخول بحساب المدير المعتمد.</p><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" placeholder="admin@example.com"></div><div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" placeholder="••••••••"></div><button id="loginBtn" style="width:100%">تسجيل الدخول</button><div id="loginMsg" class="msg"></div><div class="note">الدخول متاح لحسابات الإدارة المصرح لها فقط. لا يوجد إنشاء حساب من هذه الصفحة.</div></section>
 <main id="app" class="wrap hidden"><div class="toolbar"><div><h1>لوحة التحكم</h1><div class="muted">إدارة المنيو والمحتوى والإعدادات</div></div><button id="previewBtn" class="secondary">فتح المنيو ↗</button></div>
 <div class="stats"><div class="stat"><span class="muted">إجمالي المنتجات</span><b id="sProducts">—</b></div><div class="stat"><span class="muted">الأقسام</span><b id="sCats">—</b></div><div class="stat"><span class="muted">منتجات متاحة</span><b id="sAvailable">—</b></div><div class="stat"><span class="muted">حالة النشر</span><b id="sPublish" style="font-size:16px">—</b></div></div>
-<nav class="tabs"><button class="active" data-tab="products">المنتجات</button><button data-tab="categories">الأقسام</button><button data-tab="settings">إعدادات المنيو</button><button data-tab="loyalty">برنامج الولاء</button><button data-tab="sales">سجل المبيعات</button><button data-tab="expenses">المصروفات والربح</button></nav>
+<nav class="tabs"><button class="active" data-tab="products">المنتجات</button><button data-tab="categories">الأقسام</button><button data-tab="settings">إعدادات المنيو</button><button data-tab="loyalty">برنامج الولاء</button><button data-tab="sales">سجل المبيعات</button><button data-tab="expenses">المصروفات والربح</button><button data-tab="costing">تكلفة الأصناف</button></nav>
 <section id="productsTab" class="panel"><div class="toolbar"><div><h2>المنتجات</h2><span class="muted">عدّل الاسم والوصف والسعر والصورة والتوفر.</span></div><button id="addProduct">＋ منتج جديد</button></div><input id="search" class="search" placeholder="ابحث عن منتج..."><div id="productList" class="products" style="margin-top:14px"></div></section>
 <section id="categoriesTab" class="panel hidden"><div class="toolbar"><div><h2>الأقسام</h2><span class="muted">إضافة الأقسام وتعديلها وترتيبها.</span></div><button id="addCategory">＋ قسم جديد</button></div><div id="categoryList" class="products"></div></section>
 <section id="settingsTab" class="panel hidden"><h2>إعدادات المنيو</h2><div class="grid2"><div class="field"><label>اسم المشروع</label><input id="restaurantName"></div><div class="field"><label>العبارة التعريفية</label><input id="tagline"></div><div class="field"><label>رقم واتساب مع مفتاح الدولة</label><input id="whatsapp"></div><div class="field"><label>رقم التواصل</label><input id="phone"></div><div class="field"><label>رابط إنستغرام</label><input id="instagram"></div><div class="field"><label>العملة</label><select id="currency"><option value="SAR">ريال سعودي (SAR)</option><option value="AED">درهم (AED)</option></select></div></div><div class="field"><label>شعار المشروع (اختياري)</label><input id="logo" type="file" accept="image/*"></div><div class="note">عند تفعيل النشر سيصبح المنيو متاحاً للزوار على الرابط العام.</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button id="saveSettings">حفظ الإعدادات</button><button id="togglePublish" class="secondary">—</button></div><div id="settingsMsg" class="msg"></div></section>
@@ -58,6 +58,32 @@
 <div class="field"><label>ملاحظات (اختياري)</label><textarea id="expenseNotes" maxlength="500" placeholder="تفاصيل إضافية"></textarea></div>
 <button id="saveExpense" type="button" onclick="saveExpense()">حفظ المصروف</button><div id="expenseMsg" class="msg"></div>
 <div style="height:1px;background:var(--line);margin:20px 0"></div><h2>سجل المصروفات</h2><div id="expenseList" class="products"><div class="empty">اختر الفترة لعرض المصروفات.</div></div>
+</section>
+<section id="costingTab" class="panel hidden">
+ <div class="toolbar"><div><h2>تكلفة الأصناف وهامش الربح</h2><span class="muted">سجّل المكونات وتكلفة العبوات، ثم اربط الكميات المستخدمة بكل صنف.</span></div><button class="secondary" type="button" onclick="loadCosting()">تحديث</button></div>
+ <div class="note">أدخل تكلفة العبوة وحجمها؛ سيحسب النظام تكلفة الجرام أو الملليلتر أو الحبة تلقائياً. لا تُحسب أرباح الصنف حتى تُسجّل مكوناته الفعلية.</div>
+ <h2>1. إضافة مكوّن / مادة خام</h2>
+ <div class="grid2">
+  <div class="field"><label>اسم المكوّن</label><input id="ingredientName" maxlength="100" placeholder="مثال: دجاج"></div>
+  <div class="field"><label>وحدة القياس</label><select id="ingredientUnit"><option value="g">جرام</option><option value="ml">ملليلتر</option><option value="حبة">حبة</option></select></div>
+  <div class="field"><label>كمية العبوة بهذه الوحدة</label><input id="ingredientPackQty" type="number" min="0.0001" step="0.0001" placeholder="مثال: 1000"></div>
+  <div class="field"><label>سعر العبوة (ريال)</label><input id="ingredientPackPrice" type="number" min="0" step="0.01" placeholder="مثال: 24"></div>
+  <div class="field"><label>المورد (اختياري)</label><input id="ingredientSupplier" maxlength="120" placeholder="اسم المورد"></div>
+ </div>
+ <button type="button" onclick="saveIngredient()">حفظ المكوّن</button><div id="ingredientMsg" class="msg"></div>
+ <div id="ingredientList" class="products" style="margin:14px 0"></div>
+ <div style="height:1px;background:var(--line);margin:20px 0"></div>
+ <h2>2. مكونات الوصفة لكل صنف</h2>
+ <div class="grid2">
+  <div class="field"><label>الصنف</label><select id="recipeProduct" onchange="costingProductChanged()"></select></div>
+  <div class="field"><label>النوع / الحجم (اختياري)</label><select id="recipeVariant"><option value="">الوصفة الأساسية للصنف</option></select></div>
+  <div class="field"><label>المكوّن</label><select id="recipeIngredient"></select></div>
+  <div class="field"><label>الكمية المستخدمة في حصة واحدة</label><input id="recipeQuantity" type="number" min="0.0001" step="0.0001" placeholder="مثال: 150"></div>
+ </div>
+ <button type="button" onclick="saveRecipeItem()">إضافة المكوّن للوصفة</button><div id="recipeMsg" class="msg"></div>
+ <h2 style="margin-top:22px">مكونات الوصفات المسجلة</h2><div id="recipeList" class="products"></div>
+ <div style="height:1px;background:var(--line);margin:20px 0"></div>
+ <h2>3. تكلفة وربحية المنيو</h2><div id="productCostList" class="products"><div class="empty">أضف المكونات والوصفات لاحتساب التكلفة.</div></div>
 </section><div id="globalMsg" class="msg"></div></main>
 <div id="modal" class="modal hidden"><div class="modalbox"><div class="modalhead"><h2 id="modalTitle">تحرير</h2><button id="closeModal" class="secondary small">إغلاق</button></div><div id="modalBody"></div><div style="display:flex;gap:8px;margin-top:16px"><button id="modalSave">حفظ التغييرات</button><button id="modalCancel" class="secondary">إلغاء</button></div><div id="modalMsg" class="msg"></div></div></div>
 <script>
@@ -78,7 +104,7 @@ function render(){ $('sProducts').textContent=products.length;$('sCats').textCon
 function renderProducts(){const q=$('search').value.trim().toLowerCase();const rows=products.filter(p=>(p.name_ar+' '+(p.description_ar||'')).toLowerCase().includes(q));$('productList').innerHTML=rows.map(p=>{const cat=categories.find(c=>c.id===p.category_id)?.name_ar||'بدون قسم';let image=p.image_path?SUPABASE_URL+'/storage/v1/object/public/menu-images/'+p.image_path:'';return '<article class="product"><img class="thumb" src="'+esc(image)+'" onerror="this.style.visibility=\'hidden\'"><div><h3>'+esc(p.name_ar)+' <span class="pill '+(p.is_available?'':'off')+'">'+(p.is_available?'متاح':'مخفي')+'</span></h3><p>'+esc(cat)+' · '+esc(p.description_ar||'لا يوجد وصف')+'</p><div class="price">'+Number(p.price).toFixed(2)+' ر.س</div></div><div class="actions"><button class="small secondary" onclick="editProduct(\''+p.id+'\')">تعديل</button><button class="small '+(p.is_available?'danger':'secondary')+'" onclick="toggleProduct(\''+p.id+'\')">'+(p.is_available?'إخفاء':'إظهار')+'</button></div></article>'}).join('')||'<div class="empty">لا توجد منتجات مطابقة.</div>'}
 function renderCategories(){$('categoryList').innerHTML=categories.map(c=>'<article class="product"><div class="thumb" style="display:grid;place-items:center;font-size:22px">▤</div><div><h3>'+esc(c.name_ar)+'</h3><p>'+esc(c.description_ar||'')+' · '+(c.is_active?'نشط':'مخفي')+'</p></div><div class="actions"><button class="small secondary" onclick="editCategory(\''+c.id+'\')">تعديل</button><button class="small danger" onclick="toggleCategory(\''+c.id+'\')">'+(c.is_active?'إخفاء':'إظهار')+'</button></div></article>').join('')}
 $('search').oninput=renderProducts;
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['products','categories','settings','loyalty','sales','expenses'].forEach(t=>$(t+'Tab').classList.toggle('hidden',t!==b.dataset.tab));if(b.dataset.tab==='sales')loadSales();if(b.dataset.tab==='expenses')loadExpenses()});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['products','categories','settings','loyalty','sales','expenses','costing'].forEach(t=>$(t+'Tab').classList.toggle('hidden',t!==b.dataset.tab));if(b.dataset.tab==='sales')loadSales();if(b.dataset.tab==='expenses')loadExpenses();if(b.dataset.tab==='costing')loadCosting()});
 function openModal(title,body,type,data){editing=data||null;modalType=type;$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modalMsg').textContent='';$('modal').classList.remove('hidden')}
 function productForm(p={}){return '<div class="field"><label>اسم المنتج</label><input id="fName" value="'+esc(p.name_ar||'')+'"></div><div class="field"><label>القسم</label><select id="fCategory"><option value="">بدون قسم</option>'+categories.map(c=>'<option value="'+c.id+'" '+(p.category_id===c.id?'selected':'')+'>'+esc(c.name_ar)+'</option>').join('')+'</select></div><div class="field"><label>الوصف والعبارة</label><textarea id="fDesc">'+esc(p.description_ar||'')+'</textarea></div><div class="field"><label>السعر بالريال</label><input id="fPrice" type="number" min="0" step=".5" value="'+esc(p.price??'')+'"></div><div class="field"><label>صورة المنتج</label><input id="fImage" type="file" accept="image/*"><span class="muted">'+(p.image_path?'توجد صورة حالية؛ اختيار صورة جديدة يستبدلها.':'لم ترفع صورة لهذا المنتج بعد.')+'</span></div><div class="field"><label><input id="fFeatured" type="checkbox" '+(p.is_featured?'checked':'')+'> منتج مميز</label></div>'}
 $('addProduct').onclick=()=>openModal('إضافة منتج جديد',productForm(), 'product',null);
@@ -94,7 +120,7 @@ function fillSettings(){if(!settings)return;$('restaurantName').value=settings.r
 $('saveSettings').onclick=async()=>{let logo=settings.logo_path||null;const file=$('logo').files[0];if(file){const ext=(file.name.split('.').pop()||'png').toLowerCase().replace(/[^a-z0-9]/g,'');logo='branding/logo-'+Date.now()+'.'+ext;const {error}=await sb.storage.from('menu-images').upload(logo,file,{upsert:true,contentType:file.type});if(error){msg('settingsMsg',error.message);return}}const payload={restaurant_name:$('restaurantName').value.trim(),tagline:$('tagline').value.trim(),whatsapp_number:$('whatsapp').value.replace(/\D/g,''),contact_phone:$('phone').value.replace(/\D/g,''),instagram_url:$('instagram').value.trim(),currency_code:$('currency').value,logo_path:logo};const {error}=await sb.from('menu_settings').update(payload).eq('id',settings.id);msg('settingsMsg',error?error.message:'تم حفظ الإعدادات بنجاح.');if(!error)await loadAll()};
 $('togglePublish').onclick=async()=>{const next=!settings.is_menu_published;if(next&&!products.some(p=>p.is_available)){msg('settingsMsg','أضف منتجاً متاحاً قبل النشر.');return}const {error}=await sb.from('menu_settings').update({is_menu_published:next}).eq('id',settings.id);if(error)msg('settingsMsg',error.message);else{msg('settingsMsg',next?'تم نشر المنيو للعامة.':'تم إيقاف النشر العام.');await loadAll()}};
 
-async function localISODate(){const n=new Date();return new Date(n.getTime()-n.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function localISODate(){const n=new Date();return new Date(n.getTime()-n.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 async function loadExpenses(){
  const list=$('expenseList');if(!list)return;
  const today=localISODate();if(!$('expenseFrom').value)$('expenseFrom').value=today;if(!$('expenseTo').value)$('expenseTo').value=today;if(!$('expenseDate').value)$('expenseDate').value=today;
@@ -123,7 +149,55 @@ async function saveExpense(){
  $('expenseAmount').value='';$('expenseDescription').value='';$('expenseVendor').value='';$('expenseNotes').value='';msg('expenseMsg','تم حفظ المصروف بنجاح.');await loadExpenses();
 }
 async function deleteExpense(id){if(!confirm('هل تريد حذف هذا المصروف؟'))return;const {error}=await sb.from('project_expenses').delete().eq('id',id);if(error){msg('expenseMsg','تعذر حذف المصروف: '+error.message);return}await loadExpenses()}
-async function loadSales(){
+async async function loadCosting(){
+ const [i,r,v]=await Promise.all([sb.from('project_ingredients').select('*').order('name'),sb.from('product_recipe_items').select('*').order('created_at'),sb.from('menu_product_variants').select('*').order('sort_order')]);
+ if(i.error||r.error||v.error){msg('ingredientMsg','تعذر تحميل بيانات التكلفة: '+(i.error||r.error||v.error).message);return}
+ costingIngredients=i.data||[];costingRecipes=r.data||[];costingVariants=v.data||[];
+ $('ingredientList').innerHTML=costingIngredients.map(x=>'<article class="product"><div class="thumb" style="display:grid;place-items:center;font-size:20px">📦</div><div><h3>'+esc(x.name)+'</h3><p>'+esc(x.supplier||'بدون مورد')+' · تكلفة الوحدة: '+Number(x.unit_cost).toFixed(5)+' ر.س لكل '+(x.unit==='g'?'جرام':x.unit==='ml'?'ملليلتر':'حبة')+'</p></div><div class="actions"><button class="small secondary" onclick="updateIngredientCost(\''+x.id+'\')">تحديث سعر الشراء</button></div></article>').join('')||'<div class="empty">لم تسجل مكونات بعد.</div>';
+ $('recipeProduct').innerHTML=products.map(p=>'<option value="'+p.id+'">'+esc(p.name_ar)+'</option>').join('');
+ $('recipeIngredient').innerHTML=costingIngredients.map(x=>'<option value="'+x.id+'">'+esc(x.name)+' · '+(x.unit==='g'?'جرام':x.unit==='ml'?'ملليلتر':'حبة')+'</option>').join('');
+ costingProductChanged();
+ $('recipeList').innerHTML=costingRecipes.map(x=>{const p=products.find(z=>z.id===x.product_id),v=costingVariants.find(z=>z.id===x.variant_id),ing=costingIngredients.find(z=>z.id===x.ingredient_id);return '<article class="product"><div class="thumb" style="display:grid;place-items:center">🧾</div><div><h3>'+esc(p?.name_ar||'صنف')+(v?' · '+esc(v.name_ar):' · الوصفة الأساسية')+'</h3><p>'+esc(ing?.name||'مكوّن')+' · '+Number(x.quantity).toLocaleString('en-US')+' '+(ing?.unit==='g'?'جرام':ing?.unit==='ml'?'ملليلتر':'حبة')+' × '+Number(ing?.unit_cost||0).toFixed(5)+' ر.س</p></div><div class="actions"><button class="small danger" onclick="deleteRecipeItem(\''+x.id+'\')">حذف</button></div></article>'}).join('')||'<div class="empty">لم تُسجل مكونات وصفات بعد.</div>';
+ renderProductCosts();
+}
+let costingIngredients=[],costingRecipes=[],costingVariants=[];
+function costingProductChanged(){const pid=$('recipeProduct').value;const vs=costingVariants.filter(v=>v.product_id===pid);$('recipeVariant').innerHTML='<option value="">الوصفة الأساسية للصنف</option>'+vs.map(v=>'<option value="'+v.id+'">'+esc(v.name_ar)+'</option>').join('')}
+async function saveIngredient(){
+ const name=$('ingredientName').value.trim(),unit=$('ingredientUnit').value,qty=Number($('ingredientPackQty').value),price=Number($('ingredientPackPrice').value);
+ if(!name||!Number.isFinite(qty)||qty<=0||!Number.isFinite(price)||price<0){msg('ingredientMsg','أدخل الاسم وكمية العبوة وسعرها بشكل صحيح.');return}
+ const unitCost=price/qty;if(!Number.isFinite(unitCost)){msg('ingredientMsg','تعذر حساب تكلفة الوحدة.');return}
+ const {error}=await sb.from('project_ingredients').insert({name,unit,unit_cost:unitCost,supplier:$('ingredientSupplier').value.trim()||null});
+ if(error){msg('ingredientMsg','تعذر حفظ المكوّن: '+error.message);return}
+ $('ingredientName').value='';$('ingredientPackQty').value='';$('ingredientPackPrice').value='';$('ingredientSupplier').value='';msg('ingredientMsg','تم حفظ المكوّن وحساب تكلفة الوحدة.');await loadCosting();
+}
+async function updateIngredientCost(id){
+ const x=costingIngredients.find(z=>z.id===id);if(!x)return;
+ const qty=Number(prompt('أدخل كمية العبوة الجديدة بوحدة '+(x.unit==='g'?'الجرام':x.unit==='ml'?'الملليلتر':'الحبة')+':'));if(!Number.isFinite(qty)||qty<=0)return;
+ const price=Number(prompt('أدخل سعر العبوة الجديد بالريال:'));if(!Number.isFinite(price)||price<0)return;
+ const {error}=await sb.from('project_ingredients').update({unit_cost:price/qty,updated_at:new Date().toISOString()}).eq('id',id);
+ if(error){msg('ingredientMsg','تعذر تحديث السعر: '+error.message);return}msg('ingredientMsg','تم تحديث تكلفة الوحدة.');await loadCosting();
+}
+async function saveRecipeItem(){
+ const productId=$('recipeProduct').value,ingredientId=$('recipeIngredient').value,quantity=Number($('recipeQuantity').value),variantId=$('recipeVariant').value||null;
+ if(!productId||!ingredientId||!Number.isFinite(quantity)||quantity<=0){msg('recipeMsg','اختر الصنف والمكوّن وأدخل كمية صحيحة.');return}
+ const {error}=await sb.from('product_recipe_items').insert({product_id:productId,variant_id:variantId,ingredient_id:ingredientId,quantity});
+ if(error){msg('recipeMsg','تعذر إضافة المكوّن: '+(error.code==='23505'?'هذا المكوّن مضاف مسبقاً لهذه الوصفة.':error.message));return}
+ $('recipeQuantity').value='';msg('recipeMsg','تمت إضافة المكوّن للوصفة.');await loadCosting();
+}
+async function deleteRecipeItem(id){if(!confirm('حذف هذا المكوّن من الوصفة؟'))return;const {error}=await sb.from('product_recipe_items').delete().eq('id',id);if(error){msg('recipeMsg','تعذر الحذف: '+error.message);return}await loadCosting()}
+function renderProductCosts(){
+ const list=$('productCostList');
+ const costOf=(pid,vid)=>costingRecipes.filter(r=>r.product_id===pid&&(!r.variant_id||r.variant_id===vid)).reduce((sum,r)=>{const ing=costingIngredients.find(x=>x.id===r.ingredient_id);return sum+Number(r.quantity)*Number(ing?.unit_cost||0)},0);
+ const cards=products.map(p=>{
+  const baseRows=costingRecipes.filter(r=>r.product_id===p.id&&!r.variant_id),variants=costingVariants.filter(v=>v.product_id===p.id);
+  const renderMargin=(label,price,cost,complete)=>{if(!complete)return '<div class="note">'+esc(label)+': لم تكتمل الوصفة بعد؛ أضف المكونات والكميات أولاً.</div>';const profit=price-cost,margin=price>0?profit/price*100:0;return '<div class="note"><strong>'+esc(label)+'</strong> · سعر البيع '+Number(price).toFixed(2)+' ر.س · تكلفة المكونات '+cost.toFixed(2)+' ر.س · ربح إجمالي تقديري '+profit.toFixed(2)+' ر.س ('+margin.toFixed(1)+'%)</div>'};
+  let html='<article class="panel"><h3>'+esc(p.name_ar)+'</h3>'+renderMargin('الصنف الأساسي',Number(p.price),costOf(p.id,null),baseRows.length>0);
+  html+=variants.map(v=>{const rows=costingRecipes.filter(r=>r.product_id===p.id&&r.variant_id===v.id);return renderMargin('حجم '+v.name_ar,Number(v.price),costOf(p.id,v.id),baseRows.length+rows.length>0)}).join('');
+  return html+'</article>';
+ });
+ list.innerHTML=cards.join('')||'<div class="empty">لا توجد أصناف في المنيو.</div>';
+}
+\nfunction loadSales(){
  const list=$('salesList');if(!list)return;
  const now=new Date(),today=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
  if(!$('salesFrom').value)$('salesFrom').value=today;
