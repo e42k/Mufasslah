@@ -149,7 +149,7 @@ async function saveExpense(){
  $('expenseAmount').value='';$('expenseDescription').value='';$('expenseVendor').value='';$('expenseNotes').value='';msg('expenseMsg','تم حفظ المصروف بنجاح.');await loadExpenses();
 }
 async function deleteExpense(id){if(!confirm('هل تريد حذف هذا المصروف؟'))return;const {error}=await sb.from('project_expenses').delete().eq('id',id);if(error){msg('expenseMsg','تعذر حذف المصروف: '+error.message);return}await loadExpenses()}
-async async function loadCosting(){
+async function loadCosting(){
  const [i,r,v]=await Promise.all([sb.from('project_ingredients').select('*').order('name'),sb.from('product_recipe_items').select('*').order('created_at'),sb.from('menu_product_variants').select('*').order('sort_order')]);
  if(i.error||r.error||v.error){msg('ingredientMsg','تعذر تحميل بيانات التكلفة: '+(i.error||r.error||v.error).message);return}
  costingIngredients=i.data||[];costingRecipes=r.data||[];costingVariants=v.data||[];
