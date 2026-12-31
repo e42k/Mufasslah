@@ -25,17 +25,28 @@
 <section id="login" class="login"><h1>مرحباً بك في إدارة مفصلة</h1><p class="muted">سجّل الدخول بحساب المدير المعتمد.</p><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" placeholder="admin@example.com"></div><div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" placeholder="••••••••"></div><button id="loginBtn" style="width:100%">تسجيل الدخول</button><div id="loginMsg" class="msg"></div><div class="note">الدخول متاح لحسابات الإدارة المصرح لها فقط. لا يوجد إنشاء حساب من هذه الصفحة.</div></section>
 <main id="app" class="wrap hidden"><div class="toolbar"><div><h1>لوحة التحكم</h1><div class="muted">إدارة المنيو والمحتوى والإعدادات</div></div><button id="previewBtn" class="secondary">فتح المنيو ↗</button></div>
 <div class="stats"><div class="stat"><span class="muted">إجمالي المنتجات</span><b id="sProducts">—</b></div><div class="stat"><span class="muted">الأقسام</span><b id="sCats">—</b></div><div class="stat"><span class="muted">منتجات متاحة</span><b id="sAvailable">—</b></div><div class="stat"><span class="muted">حالة النشر</span><b id="sPublish" style="font-size:16px">—</b></div></div>
-<nav class="tabs"><button class="active" data-tab="products">المنتجات</button><button data-tab="categories">الأقسام</button><button data-tab="settings">إعدادات المنيو</button></nav>
+<nav class="tabs"><button class="active" data-tab="products">المنتجات</button><button data-tab="categories">الأقسام</button><button data-tab="settings">إعدادات المنيو</button><button data-tab="loyalty">برنامج الولاء</button></nav>
 <section id="productsTab" class="panel"><div class="toolbar"><div><h2>المنتجات</h2><span class="muted">عدّل الاسم والوصف والسعر والصورة والتوفر.</span></div><button id="addProduct">＋ منتج جديد</button></div><input id="search" class="search" placeholder="ابحث عن منتج..."><div id="productList" class="products" style="margin-top:14px"></div></section>
 <section id="categoriesTab" class="panel hidden"><div class="toolbar"><div><h2>الأقسام</h2><span class="muted">إضافة الأقسام وتعديلها وترتيبها.</span></div><button id="addCategory">＋ قسم جديد</button></div><div id="categoryList" class="products"></div></section>
 <section id="settingsTab" class="panel hidden"><h2>إعدادات المنيو</h2><div class="grid2"><div class="field"><label>اسم المشروع</label><input id="restaurantName"></div><div class="field"><label>العبارة التعريفية</label><input id="tagline"></div><div class="field"><label>رقم واتساب مع مفتاح الدولة</label><input id="whatsapp"></div><div class="field"><label>رقم التواصل</label><input id="phone"></div><div class="field"><label>رابط إنستغرام</label><input id="instagram"></div><div class="field"><label>العملة</label><select id="currency"><option value="SAR">ريال سعودي (SAR)</option><option value="AED">درهم (AED)</option></select></div></div><div class="field"><label>شعار المشروع (اختياري)</label><input id="logo" type="file" accept="image/*"></div><div class="note">عند تفعيل النشر سيصبح المنيو متاحاً للزوار على الرابط العام.</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button id="saveSettings">حفظ الإعدادات</button><button id="togglePublish" class="secondary">—</button></div><div id="settingsMsg" class="msg"></div></section>
-<div id="globalMsg" class="msg"></div></main>
+<section id="loyaltyTab" class="panel hidden">
+<h2>برنامج الولاء</h2><p class="muted">كل 4 زيارات مؤهلة، يحصل العميل في الزيارة التالية على صنف مجاني من الأصناف التي تحددها هنا.</p>
+<div class="grid2">
+<div class="field"><label><input id="loyaltyEnabled" type="checkbox"> تفعيل برنامج الولاء</label></div>
+<div class="field"><label>عدد الزيارات المطلوبة</label><input id="visitGoal" type="number" min="1" max="20" step="1"></div>
+<div class="field"><label>الحد الأدنى للشراء لاحتساب الزيارة (ريال)</label><input id="minimumPurchase" type="number" min="0" step="0.5"></div>
+<div class="field"><label>الفاصل بين الزيارات (ساعات)</label><input id="cooldownHours" type="number" min="1" max="168" step="1"></div>
+</div><button id="saveLoyaltySettings">حفظ إعدادات الولاء</button>
+<div style="height:1px;background:var(--line);margin:20px 0"></div><h2>الأصناف المجانية المسموحة</h2>
+<div class="field"><label>اختر صنفاً من المنيو</label><select id="visitRewardProduct"><option value="">اختر الصنف</option></select></div>
+<button id="addVisitReward">إضافة الصنف إلى المكافآت</button><div id="visitRewardList" class="products" style="margin-top:14px"></div><div id="loyaltyMsg" class="msg"></div>
+</section><div id="globalMsg" class="msg"></div></main>
 <div id="modal" class="modal hidden"><div class="modalbox"><div class="modalhead"><h2 id="modalTitle">تحرير</h2><button id="closeModal" class="secondary small">إغلاق</button></div><div id="modalBody"></div><div style="display:flex;gap:8px;margin-top:16px"><button id="modalSave">حفظ التغييرات</button><button id="modalCancel" class="secondary">إلغاء</button></div><div id="modalMsg" class="msg"></div></div></div>
 <script>
 const SUPABASE_URL='https://bomyzyjnpfedsuxchvsr.supabase.co';
 const SUPABASE_KEY='sb_publishable_RCO9MH0Ysj3ILnip2z3jSw_Jf3SOzom';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let categories=[],products=[],settings=null,editing=null,modalType=null;
+let categories=[],products=[],settings=null,editing=null,modalType=null,loyaltySettings=null,visitRewards=[];
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function msg(id,t){$(id).textContent=t||''}
 async function verifyAdmin(user){const {data,error}=await sb.from('menu_admins').select('user_id,role').eq('user_id',user.id).maybeSingle();if(error||!data)throw new Error('هذا الحساب غير مضاف كمدير لمنيو مفصلة. تواصل مع مسؤول النظام.')}
@@ -44,12 +55,12 @@ function showApp(){$('login').classList.add('hidden');$('app').classList.remove(
 $('loginBtn').onclick=async()=>{msg('loginMsg','جارٍ التحقق...');const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){msg('loginMsg','تعذر تسجيل الدخول: '+error.message);return}try{const {data:{user}}=await sb.auth.getUser();await verifyAdmin(user);showApp();await loadAll();msg('loginMsg','')}catch(e){await sb.auth.signOut();msg('loginMsg',e.message)}};
 $('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
 $('previewBtn').onclick=()=>window.open('https://mufassala-menu.vercel.app/?preview=1','_blank');
-async function loadAll(){const [c,p,s]=await Promise.all([sb.from('menu_categories').select('*').order('sort_order'),sb.from('menu_products').select('*').order('sort_order'),sb.from('menu_settings').select('*').limit(1).single()]);if(c.error||p.error||s.error){msg('globalMsg','تعذر تحميل البيانات. '+(c.error||p.error||s.error).message);return}categories=c.data||[];products=p.data||[];settings=s.data;render();fillSettings()}
+async function loadAll(){const [c,p,s,l,r]=await Promise.all([sb.from('menu_categories').select('*').order('sort_order'),sb.from('menu_products').select('*').order('sort_order'),sb.from('menu_settings').select('*').limit(1).single(),sb.from('loyalty_settings').select('*').eq('id',true).single(),sb.from('loyalty_visit_rewards').select('*').order('sort_order')]);if(c.error||p.error||s.error||l.error||r.error){msg('globalMsg','تعذر تحميل البيانات. '+(c.error||p.error||s.error||l.error||r.error).message);return}categories=c.data||[];products=p.data||[];settings=s.data;loyaltySettings=l.data;visitRewards=r.data||[];render();fillSettings();renderLoyalty()}
 function render(){ $('sProducts').textContent=products.length;$('sCats').textContent=categories.length;$('sAvailable').textContent=products.filter(p=>p.is_available).length;$('sPublish').textContent=settings?.is_menu_published?'منشور':'متوقف';$('togglePublish').textContent=settings?.is_menu_published?'إيقاف النشر العام':'نشر المنيو للعامة';renderProducts();renderCategories()}
 function renderProducts(){const q=$('search').value.trim().toLowerCase();const rows=products.filter(p=>(p.name_ar+' '+(p.description_ar||'')).toLowerCase().includes(q));$('productList').innerHTML=rows.map(p=>{const cat=categories.find(c=>c.id===p.category_id)?.name_ar||'بدون قسم';let image=p.image_path?SUPABASE_URL+'/storage/v1/object/public/menu-images/'+p.image_path:'';return '<article class="product"><img class="thumb" src="'+esc(image)+'" onerror="this.style.visibility=\'hidden\'"><div><h3>'+esc(p.name_ar)+' <span class="pill '+(p.is_available?'':'off')+'">'+(p.is_available?'متاح':'مخفي')+'</span></h3><p>'+esc(cat)+' · '+esc(p.description_ar||'لا يوجد وصف')+'</p><div class="price">'+Number(p.price).toFixed(2)+' ر.س</div></div><div class="actions"><button class="small secondary" onclick="editProduct(\''+p.id+'\')">تعديل</button><button class="small '+(p.is_available?'danger':'secondary')+'" onclick="toggleProduct(\''+p.id+'\')">'+(p.is_available?'إخفاء':'إظهار')+'</button></div></article>'}).join('')||'<div class="empty">لا توجد منتجات مطابقة.</div>'}
 function renderCategories(){$('categoryList').innerHTML=categories.map(c=>'<article class="product"><div class="thumb" style="display:grid;place-items:center;font-size:22px">▤</div><div><h3>'+esc(c.name_ar)+'</h3><p>'+esc(c.description_ar||'')+' · '+(c.is_active?'نشط':'مخفي')+'</p></div><div class="actions"><button class="small secondary" onclick="editCategory(\''+c.id+'\')">تعديل</button><button class="small danger" onclick="toggleCategory(\''+c.id+'\')">'+(c.is_active?'إخفاء':'إظهار')+'</button></div></article>').join('')}
 $('search').oninput=renderProducts;
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['products','categories','settings'].forEach(t=>$(t+'Tab').classList.toggle('hidden',t!==b.dataset.tab))});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['products','categories','settings','loyalty'].forEach(t=>$(t+'Tab').classList.toggle('hidden',t!==b.dataset.tab))});
 function openModal(title,body,type,data){editing=data||null;modalType=type;$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modalMsg').textContent='';$('modal').classList.remove('hidden')}
 function productForm(p={}){return '<div class="field"><label>اسم المنتج</label><input id="fName" value="'+esc(p.name_ar||'')+'"></div><div class="field"><label>القسم</label><select id="fCategory"><option value="">بدون قسم</option>'+categories.map(c=>'<option value="'+c.id+'" '+(p.category_id===c.id?'selected':'')+'>'+esc(c.name_ar)+'</option>').join('')+'</select></div><div class="field"><label>الوصف والعبارة</label><textarea id="fDesc">'+esc(p.description_ar||'')+'</textarea></div><div class="field"><label>السعر بالريال</label><input id="fPrice" type="number" min="0" step=".5" value="'+esc(p.price??'')+'"></div><div class="field"><label>صورة المنتج</label><input id="fImage" type="file" accept="image/*"><span class="muted">'+(p.image_path?'توجد صورة حالية؛ اختيار صورة جديدة يستبدلها.':'لم ترفع صورة لهذا المنتج بعد.')+'</span></div><div class="field"><label><input id="fFeatured" type="checkbox" '+(p.is_featured?'checked':'')+'> منتج مميز</label></div>'}
 $('addProduct').onclick=()=>openModal('إضافة منتج جديد',productForm(), 'product',null);
@@ -72,7 +83,7 @@ start();
 <main class="pos-layout">
 <section class="pos-panel"><div class="pos-tools"><input id="posSearch" class="pos-search" placeholder="ابحث عن صنف..." oninput="posRenderProducts()"><button class="secondary" onclick="posLoadProducts()">تحديث</button></div><div id="posCats" class="pos-cats"></div><div id="posProducts" class="pos-products"></div></section>
 <aside class="pos-panel"><h2>السلة</h2><div id="posCartList" class="pos-cart-list"><div class="pos-empty">أضف الأصناف للبدء</div></div><div class="pos-total"><span>الإجمالي</span><span id="posTotal">0.00 ر.س</span></div>
-<div class="pos-field"><label>اسم العميل (اختياري)</label><input id="posCustomer" maxlength="80"></div><div class="pos-field"><label>ملاحظات</label><textarea id="posNotes" rows="2" maxlength="500"></textarea></div>
+<div class="pos-field"><label>اسم العميل (اختياري)</label><input id="posCustomer" maxlength="80"></div><div class="pos-field"><label>رقم جوال العميل لبرنامج الولاء</label><div style="display:flex;gap:7px"><input id="posCustomerPhone" type="tel" inputmode="tel" placeholder="05xxxxxxxx" style="flex:1;min-width:0"><button type="button" class="secondary" onclick="posCheckLoyalty()">فحص</button></div><small id="posLoyaltyStatus" class="muted">أدخل رقم العميل لفحص رصيده من الزيارات.</small></div><div class="pos-field"><label>الصنف المجاني (بعد اكتمال الزيارات)</label><select id="posRewardProduct"><option value="">بدون مكافأة</option></select></div><div class="pos-field"><label>ملاحظات</label><textarea id="posNotes" rows="2" maxlength="500"></textarea></div>
 <div class="pos-pay"><button id="posCash" class="active" onclick="posSetMethod('cash')">نقدي</button><button id="posCard" onclick="posSetMethod('card')">شبكة / بطاقة</button></div>
 <div id="posCashBox" class="pos-field"><label>المبلغ المستلم</label><input id="posReceived" type="number" min="0" step="0.5" oninput="posUpdateChange()"><div id="posChange">الباقي: 0.00 ر.س</div></div>
 <div id="posError" class="pos-msg"></div><button id="posSubmit" style="width:100%" onclick="posCheckout()">تأكيد البيع وإصدار الفاتورة</button></aside></main>
@@ -80,20 +91,31 @@ start();
 </section>
 
 <script>
-let posVariants=[],posCart={},posCategory='all',posMethod='cash',posBusy=false;
+let posVariants=[],posCart={},posCategory='all',posMethod='cash',posBusy=false,posVisitRewards=[];
 function posMoney(n){return (Number(n)||0).toFixed(2)+' ر.س'}
 function posOpen(){$('posScreen').classList.remove('hidden');$('posLauncher').classList.add('hidden');$('posReceipt').style.display='none';posLoadProducts()}
 function posClose(){$('posScreen').classList.add('hidden');$('posLauncher').classList.remove('hidden')}
 async function posLoadProducts(){
- const results=await Promise.all([sb.from('menu_product_variants').select('*').eq('is_available',true).order('sort_order'),sb.from('menu_products').select('*').eq('is_available',true).order('sort_order')]);
- if(results[0].error||results[1].error){$('posError').textContent='تعذر تحميل الأصناف: '+(results[0].error||results[1].error).message;return}
- posVariants=results[0].data||[];products=results[1].data||[];posRenderCats();posRenderProducts();
+ const results=await Promise.all([sb.from('menu_product_variants').select('*').eq('is_available',true).order('sort_order'),sb.from('menu_products').select('*').eq('is_available',true).order('sort_order'),sb.from('loyalty_visit_rewards').select('*').eq('is_active',true).order('sort_order')]);
+ if(results.some(x=>x.error)){$('posError').textContent='تعذر تحميل الأصناف: '+results.find(x=>x.error).error.message;return}
+ posVariants=results[0].data||[];products=results[1].data||[];posVisitRewards=results[2].data||[];
+ $('posRewardProduct').innerHTML='<option value="">بدون مكافأة</option>'+posVisitRewards.map(r=>{const p=products.find(x=>x.id===r.product_id);return p?'<option value="'+p.id+'">'+esc(p.name_ar)+' · مجاني</option>':''}).join('');
+ posRenderCats();posRenderProducts();
 }
 function posRenderCats(){
  const cats=categories.filter(c=>c.is_active);
  $('posCats').innerHTML='<button class="pos-cat '+(posCategory==='all'?'active':'')+'" onclick="posSetCategory(\'all\')">الكل</button>'+cats.map(c=>'<button class="pos-cat '+(posCategory===c.id?'active':'')+'" onclick="posSetCategory(\''+c.id+'\')">'+esc(c.name_ar)+'</button>').join('');
 }
 function posSetCategory(id){posCategory=id;posRenderCats();posRenderProducts()}
+function posNormalizePhone(value){let n=String(value||'').replace(/[^0-9]/g,'');if(n.startsWith('0')&&n.length===10)n='966'+n.slice(1);return n}
+async function posCheckLoyalty(){
+ const phone=posNormalizePhone($('posCustomerPhone').value);if(phone.length<9||phone.length>15){$('posLoyaltyStatus').textContent='أدخل رقم جوال صحيحاً.';return}
+ const [c,s]=await Promise.all([sb.from('loyalty_customers').select('visit_stamps,last_visit_at').eq('phone',phone).maybeSingle(),sb.from('loyalty_settings').select('visit_goal,cooldown_hours,minimum_purchase,is_enabled').eq('id',true).single()]);
+ if(c.error||s.error){$('posLoyaltyStatus').textContent='تعذر فحص الولاء: '+(c.error||s.error).message;return}if(!s.data.is_enabled){$('posLoyaltyStatus').textContent='برنامج الولاء متوقف حالياً.';return}if(!c.data){$('posLoyaltyStatus').textContent='عميل جديد: 0 من '+s.data.visit_goal+' زيارات.';return}
+ const stamps=Number(c.data.visit_stamps)||0,last=c.data.last_visit_at?new Date(c.data.last_visit_at):null,eligible=!last||(Date.now()-last.getTime()>=Number(s.data.cooldown_hours)*3600000);
+ if(stamps>=Number(s.data.visit_goal))$('posLoyaltyStatus').textContent=eligible?'🎁 اكتملت الزيارات؛ يحق للعميل اختيار صنف مجاني.':'اكتملت الزيارات، لكن يجب انتظار اكتمال 24 ساعة من آخر زيارة مؤهلة.';
+ else $('posLoyaltyStatus').textContent='رصيد العميل: '+stamps+' من '+s.data.visit_goal+' زيارات.'+(eligible?' يمكن احتساب زيارة جديدة إذا كان الشراء '+s.data.minimum_purchase+' ريالاً أو أكثر.':' لم يكتمل فاصل الزيارة بعد.');
+}
 function posRenderProducts(){
  const q=($('posSearch').value||'').trim().toLowerCase();
  const rows=products.filter(p=>p.is_available&&(posCategory==='all'||p.category_id===posCategory)&&((p.name_ar+' '+(p.description_ar||'')).toLowerCase().includes(q)));
@@ -120,21 +142,29 @@ function posRenderCart(){
 function posSetMethod(m){posMethod=m;$('posCash').classList.toggle('active',m==='cash');$('posCard').classList.toggle('active',m==='card');$('posCashBox').style.display=m==='cash'?'grid':'none'}
 function posUpdateChange(){const total=posTotal(),received=Number($('posReceived').value)||0;$('posChange').textContent='الباقي: '+posMoney(Math.max(0,received-total))}
 async function posCheckout(){
- if(posBusy)return;const items=Object.values(posCart);if(!items.length){$('posError').textContent='السلة فارغة.';return}
+ if(posBusy)return;const items=Object.values(posCart),phone=posNormalizePhone($('posCustomerPhone').value),rewardProductId=$('posRewardProduct').value||null;if(!items.length&&!rewardProductId){$('posError').textContent='السلة فارغة؛ أضف صنفاً أو اختر مكافأة مستحقة.';return}if(rewardProductId&&!phone){$('posError').textContent='أدخل رقم جوال العميل قبل صرف المكافأة.';return}
  const total=posTotal(),received=Number($('posReceived').value)||0;
- if(posMethod==='cash'&&received<total){$('posError').textContent='المبلغ المستلم أقل من الإجمالي.';return}
+ if(posMethod==='cash'&&total>0&&received<total){$('posError').textContent='المبلغ المستلم أقل من الإجمالي.';return}
  posBusy=true;$('posSubmit').disabled=true;$('posSubmit').textContent='جارٍ حفظ البيع...';$('posError').textContent='';
  try{
-  const {data,error}=await sb.rpc('complete_pos_sale',{p_items:items.map(x=>({product_id:x.product_id,variant_id:x.variant_id,quantity:x.quantity})),p_method:posMethod,p_customer_name:$('posCustomer').value.trim()||null,p_notes:$('posNotes').value.trim()||null,p_reference:null});
+  const rpcName=phone?'complete_pos_sale_with_visits':'complete_pos_sale';const rpcArgs={p_items:items.map(x=>({product_id:x.product_id,variant_id:x.variant_id,quantity:x.quantity})),p_method:posMethod,p_customer_name:$('posCustomer').value.trim()||null,p_notes:$('posNotes').value.trim()||null,p_reference:null};if(phone){rpcArgs.p_customer_phone=phone;rpcArgs.p_reward_product_id=rewardProductId}const {data,error}=await sb.rpc(rpcName,rpcArgs);
   if(error)throw error;
   $('posReceiptMeta').innerHTML='<p>رقم الطلب: '+esc(data.order_number)+'</p><p>رقم الفاتورة: '+esc(data.invoice_number)+'</p><p>التاريخ: '+new Date().toLocaleString('ar-SA')+'</p><p>الدفع: '+(posMethod==='cash'?'نقدي':'شبكة / بطاقة')+'</p>';
-  $('posReceiptItems').innerHTML=items.map(x=>'<tr><td>'+esc(x.name)+(x.variant_name?' · '+esc(x.variant_name):'')+' × '+x.quantity+'</td><td>'+posMoney(x.price*x.quantity)+'</td></tr>').join('');
+  $('posReceiptItems').innerHTML=items.map(x=>'<tr><td>'+esc(x.name)+(x.variant_name?' · '+esc(x.variant_name):'')+' × '+x.quantity+'</td><td>'+posMoney(x.price*x.quantity)+'</td></tr>').join('')+(data.loyalty?.reward_redeemed?'<tr><td>مكافأة مجانية: '+esc(products.find(p=>p.id===rewardProductId)?.name_ar||'صنف مجاني')+'</td><td>0.00 ر.س</td></tr>':'');
   $('posReceiptTotal').textContent='الإجمالي: '+posMoney(data.total)+(posMethod==='cash'?' · الباقي: '+posMoney(received-total):'');
-  posCart={};posRenderCart();$('posCustomer').value='';$('posNotes').value='';$('posReceived').value='';$('posReceipt').style.display='block';$('posError').textContent='تم حفظ البيع وإصدار الفاتورة.';
+  if(data.loyalty){$('posReceiptMeta').innerHTML+='<p>زيارات الولاء: '+data.loyalty.visit_stamps+' من '+data.loyalty.visit_goal+'</p><p>'+(data.loyalty.reward_redeemed?'تم صرف الصنف المجاني.':data.loyalty.visit_earned?'تم احتساب زيارة جديدة.':data.loyalty.reward_available?'المكافأة جاهزة للصرف.':'لم تحتسب زيارة جديدة (الحد الأدنى 15 ريالاً وفاصل 24 ساعة).')+'</p>'}posCart={};posRenderCart();$('posCustomer').value='';$('posCustomerPhone').value='';$('posRewardProduct').value='';$('posLoyaltyStatus').textContent='أدخل رقم العميل لفحص رصيده من الزيارات.';$('posNotes').value='';$('posReceived').value='';$('posReceipt').style.display='block';$('posError').textContent='تم حفظ البيع وإصدار الفاتورة.';
  }catch(e){$('posError').textContent='لم يكتمل البيع: '+(e.message||'حدث خطأ')}
  finally{posBusy=false;$('posSubmit').disabled=false;$('posSubmit').textContent='تأكيد البيع وإصدار الفاتورة'}
 }
 function posNewSale(){$('posReceipt').style.display='none';$('posError').textContent=''}
+function renderLoyalty(){
+ if(!loyaltySettings)return;$('loyaltyEnabled').checked=!!loyaltySettings.is_enabled;$('visitGoal').value=loyaltySettings.visit_goal??4;$('minimumPurchase').value=loyaltySettings.minimum_purchase??15;$('cooldownHours').value=loyaltySettings.cooldown_hours??24;
+ $('visitRewardProduct').innerHTML='<option value="">اختر الصنف</option>'+products.filter(p=>p.is_available).map(p=>'<option value="'+p.id+'">'+esc(p.name_ar)+' · '+Number(p.price).toFixed(2)+' ر.س</option>').join('');
+ $('visitRewardList').innerHTML=visitRewards.map(r=>{const p=products.find(x=>x.id===r.product_id);return '<article class="product"><div class="thumb" style="display:grid;place-items:center">🎁</div><div><h3>'+esc(p?.name_ar||'صنف محذوف')+'</h3><p>'+(r.is_active?'مسموح كمكافأة':'متوقف')+'</p></div><div class="actions"><button class="small '+(r.is_active?'danger':'secondary')+'" onclick="toggleVisitReward(\''+r.id+'\')">'+(r.is_active?'إيقاف':'تفعيل')+'</button></div></article>'}).join('')||'<div class="empty">لم تحدد أصنافاً مجانية بعد.</div>';
+}
+$('saveLoyaltySettings').onclick=async()=>{const goal=Number($('visitGoal').value),minimum=Number($('minimumPurchase').value),hours=Number($('cooldownHours').value);if(!Number.isInteger(goal)||goal<1||goal>20||!Number.isFinite(minimum)||minimum<0||!Number.isInteger(hours)||hours<1||hours>168){msg('loyaltyMsg','تحقق من عدد الزيارات والحد الأدنى وفاصل الساعات.');return}const {error}=await sb.from('loyalty_settings').update({is_enabled:$('loyaltyEnabled').checked,visit_goal:goal,minimum_purchase:minimum,cooldown_hours:hours,updated_at:new Date().toISOString()}).eq('id',true);msg('loyaltyMsg',error?error.message:'تم حفظ إعدادات برنامج الولاء.');if(!error)await loadAll()};
+$('addVisitReward').onclick=async()=>{const productId=$('visitRewardProduct').value;if(!productId){msg('loyaltyMsg','اختر صنفاً أولاً.');return}const existing=visitRewards.find(x=>x.product_id===productId);const result=existing?await sb.from('loyalty_visit_rewards').update({is_active:true}).eq('id',existing.id):await sb.from('loyalty_visit_rewards').insert({product_id:productId});msg('loyaltyMsg',result.error?result.error.message:'تمت إضافة الصنف إلى المكافآت.');if(!result.error)await loadAll()};
+window.toggleVisitReward=async id=>{const r=visitRewards.find(x=>x.id===id);if(!r)return;const {error}=await sb.from('loyalty_visit_rewards').update({is_active:!r.is_active}).eq('id',id);msg('loyaltyMsg',error?error.message:'تم تحديث الصنف المجاني.');if(!error)await loadAll()};
 if(!$('app').classList.contains('hidden'))$('posLauncher').classList.remove('hidden');
 </script>
 </html>
