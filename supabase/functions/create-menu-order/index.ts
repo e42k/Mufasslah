@@ -15,11 +15,14 @@ Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (request.method !== "POST") return reply(405, { message: "طريقة الطلب غير مدعومة." });
 
-  const apiKey = request.headers.get("apikey");
-  if (!apiKey) return reply(401, { message: "تعذر التحقق من التطبيق." });
+  if (!request.headers.get("apikey")) return reply(401, { message: "تعذر التحقق من التطبيق." });
 
-  const forwardedFor = request.headers.get("x-forwarded-for") || "";
-  const clientIp = forwardedFor.split(",")[0].trim();
+  // Cloudflare's client-IP header is present in the project's gateway logs.
+  const clientIp = (
+    request.headers.get("cf-connecting-ip") ||
+    request.headers.get("x-forwarded-for")?.split(",")[0] ||
+    ""
+  ).trim();
   if (!clientIp) return reply(400, { message: "تعذر التحقق من مصدر الاتصال. حاول مرة أخرى." });
 
   let body: Record<string, unknown>;
