@@ -15,7 +15,6 @@
 <footer class="footer">صُنعت بعناية في <b>مفصلة</b> · نتمنى لكم تجربة لذيذة</footer>
 <script>
 const BASE='https://bomyzyjnpfedsuxchvsr.supabase.co',KEY='sb_publishable_RCO9MH0Ysj3ILnip2z3jSw_Jf3SOzom',preview=new URLSearchParams(location.search).get('preview')==='1',headers={apikey:KEY,Authorization:'Bearer '+KEY},$=s=>document.querySelector(s);let categories=[],products=[],active='all',lang='ar',flavorOptions=[],flavorVotes=[];const tr=(ar,en)=>lang==='en'?(en||ar):(ar||en);
-if(preview)$('#previewNotice').classList.remove('hidden');
 async function get(path){let r=await fetch(BASE+'/rest/v1/'+path,{headers});if(!r.ok)throw Error('تعذر جلب بيانات المنيو ('+r.status+')');return r.json()}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function img(p){if(!p)return '';if(p.startsWith('http://')||p.startsWith('https://')){if(p.includes('images.unsplash.com/')){try{const u=new URL(p);u.searchParams.set('w','600');u.searchParams.set('q','70');return u.toString()}catch(e){return p}}return p}if(p.startsWith('/storage/v1/object/public/'))return BASE+p;return BASE+'/storage/v1/object/public/menu-images/'+p.split('/').map(encodeURIComponent).join('/')}
